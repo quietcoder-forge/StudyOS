@@ -9,7 +9,29 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Extract StudyOS source package
+        run: |
+          mkdir -p package
+          unzip -q StudyOS-v0.2.0-1.zip -d package
+          test -f package/StudyOS/server.py
+
+      - name: Run backend test suite
+        working-directory: package/StudyOS
+        run: python -m unittest discover -s tests -v
+
   build-windows:
+    needs: test
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -27,11 +49,6 @@ jobs:
           if (-not $zip) { throw "StudyOS source ZIP was not found in the repository root." }
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath package -Force
           if (-not (Test-Path "package/StudyOS/server.py")) { throw "server.py was not found inside the source ZIP." }
-
-      - name: Run backend test suite
-        shell: pwsh
-        working-directory: package/StudyOS
-        run: python -m unittest discover -s tests -v
 
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller

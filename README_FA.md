@@ -1,8 +1,8 @@
-# StudyOS 0.2.0
+# StudyOS 0.2.2
 
 <p align="center">
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0"><img alt="Windows" src="https://img.shields.io/badge/دانلود-Windows%20EXE-blue?style=for-the-badge"></a>
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android"><img alt="Android" src="https://img.shields.io/badge/دانلود-Android%20APK-3DDC84?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows"><img alt="Windows" src="https://img.shields.io/badge/دانلود-Windows%20EXE-blue?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android"><img alt="Android" src="https://img.shields.io/badge/دانلود-Android%20APK-3DDC84?style=for-the-badge"></a>
   <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=social"></a>
 </p>
 
@@ -12,18 +12,16 @@ StudyOS زمان مطالعه، آزمون‌ها، برنامه، کتاب‌ه
 
 ## اجرا در ویندوز
 
-۱. Python نسخهٔ ۳٫۹ یا جدیدتر را نصب کن؛ نصب استاندارد Python کافی است.
-۲. فایل [StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android) را برای اندروید، یا [StudyOS.exe](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0) را برای ویندوز از بخش Releases دریافت کن. برای سورس، [فایل ZIP](StudyOS-v0.2.0-1.zip) در مخزن موجود است.
-۳. وارد پوشهٔ استخراج‌شدهٔ StudyOS شو.
-۴. روی run_studyos.bat دوبار کلیک کن.
-۵. تا زمان استفاده، پنجرهٔ کنسول را باز نگه دار. بستن آن، سرور محلی برنامه را متوقف می‌کند.
+**روش پیشنهادی — فایل مستقل:** نسخهٔ [StudyOS.exe برای ویندوز](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows) را دریافت و اجرا کن. برای این روش نصب Python لازم نیست.
+
+**اجرای سورس:** [فایل ZIP سورس](StudyOS-v0.2.0-1.zip) را استخراج کن، Python نسخهٔ ۳٫۹ یا جدیدتر را نصب داشته باش و `run_studyos.bat` را اجرا کن. تا زمان استفاده، پنجرهٔ کنسول را باز نگه دار؛ بستن آن سرور محلی را متوقف می‌کند.
 
 سرور فقط روی 127.0.0.1 گوش می‌دهد و از شبکهٔ محلی قابل‌دسترسی نیست.
 
 ## دریافت نسخه‌ها
 
-- **Windows:** [صفحهٔ انتشار و فایل StudyOS.exe](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0)
-- **Android:** [صفحهٔ انتشار و فایل StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android)
+- **Windows:** [نسخهٔ مستقل StudyOS.exe — v0.2.2](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows)
+- **Android:** [صفحهٔ انتشار و فایل StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android)
 - **Source:** [دانلود ZIP سورس](StudyOS-v0.2.0-1.zip)
 
 نسخهٔ نخست اندروید با کلید امضای موقت CI امضا شده است؛ طبق یادداشت انتشار، APK آینده با کلید متفاوت نمی‌تواند روی این نصب به‌روزرسانی مستقیم انجام دهد. پیش از حذف برنامه از اطلاعات پشتیبان بگیر.
@@ -80,7 +78,7 @@ python -m py_compile server.py
 
 ## محدودیت‌های شناخته‌شده
 
-- فایل اجرایی مستقل ویندوز (.exe) یا نصب‌کننده ساخته نشده است؛ فایل اجرای .bat به Python 3.9 یا جدیدتر نیاز دارد.
+- فایل اجرایی مستقل ویندوز (`.exe`) در انتشار v0.2.2 موجود است؛ فقط اجرای سورس از طریق `.bat` به Python 3.9 یا جدیدتر نیاز دارد.
 - اعلان مرور فقط تا وقتی برنامه باز است بررسی می‌شود؛ اعلان سیستم‌عامل در پس‌زمینه یا Push Notification وجود ندارد.
 - گزارش خروجی در قالب HTML است؛ تولید مستقیم XLSX یا PDF بومی در خود برنامه وجود ندارد. برای PDF از چاپ مرورگر استفاده کن.
 - تقویم فعلی نمایش ماهانه دارد و نقشهٔ حرارتی سالانه بر مبنای تقویم میلادی است.

@@ -23,6 +23,7 @@ StudyOS is a bilingual, local-first study management application by **SmirForge*
 Your records are stored locally in SQLite. Normal use does not require an account, a paid API, a cloud backend, or an internet connection.
 
 > **Current release:** 0.2.0  
+> **Repository status:** Documentation is published; the runnable source archive is not yet committed. See [SOURCE_PACKAGE_STATUS.md](SOURCE_PACKAGE_STATUS.md).  
 > **Persian documentation:** [README_FA.md](README_FA.md) · **English documentation:** [README_EN.md](README_EN.md)
 
 ## Highlights
@@ -49,7 +50,7 @@ No screenshots are bundled yet. Add genuine application screenshots here after c
 ### Windows
 
 1. Install Python 3.9 or newer.
-2. Download and extract [StudyOS-v0.2.0.zip](releases/StudyOS-v0.2.0.zip).
+2. Obtain the StudyOS 0.2.0 source ZIP from the project owner. The archive is not yet hosted in this repository.
 3. Open the extracted StudyOS folder.
 4. Double-click run_studyos.bat.
 5. Keep the terminal window open while using the application. Closing it stops the local server.
@@ -93,7 +94,7 @@ node --check assets/app.js
 python -m py_compile server.py
 ```
 
-The repository includes a GitHub Actions workflow for automated backend and syntax checks. See TEST_REPORT.md for the recorded verification scope and limitations.
+The prepared release archive contains a GitHub Actions workflow for backend and syntax checks. The current repository does not yet contain the application source tree. See TEST_REPORT.md for the recorded verification scope and limitations.
 
 ## Feature status and known limitations
 

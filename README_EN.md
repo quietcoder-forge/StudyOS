@@ -1,3 +1,5 @@
+> **Repository setup note:** The initial documentation and release metadata have been published. The runnable source archive is not yet committed to this repository. The ZIP package is available separately from this ChatGPT conversation; upload it to the repository or attach it to a GitHub Release before sharing the repository as a runnable download.
+
 # StudyOS 0.2.0
 
 **A local-first, bilingual study workspace by SmirForge.**

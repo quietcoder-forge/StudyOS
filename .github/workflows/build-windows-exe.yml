@@ -93,6 +93,14 @@ jobs:
           Set-Content -LiteralPath (Join-Path $appRoot "VERSION") -Value $repositoryVersion -NoNewline -Encoding utf8
           "version=$repositoryVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
+      - name: Upload extracted source for runtime diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudyOS-Windows-Source
+          path: package/StudyOS/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller
 

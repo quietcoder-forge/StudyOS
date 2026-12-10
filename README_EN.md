@@ -1,6 +1,10 @@
-> **Repository setup note:** The initial documentation and release metadata have been published. The runnable source archive is not yet committed to this repository. The ZIP package is available separately from this ChatGPT conversation; upload it to the repository or attach it to a GitHub Release before sharing the repository as a runnable download.
-
 # StudyOS 0.2.0
+
+<p align="center">
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0"><img alt="Windows download" src="https://img.shields.io/badge/Download-Windows%20EXE-blue?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android"><img alt="Android download" src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=social"></a>
+</p>
 
 **A local-first, bilingual study workspace by SmirForge.**
 
@@ -8,13 +12,20 @@ StudyOS keeps study time, tests, planning, books, and reviews on your computer i
 
 ## Run on Windows
 
-1. Install Python 3.9 or newer.
-2. Extract the StudyOS 0.2.0 ZIP package into a normal folder.
+1. For the ready-to-run version, download [StudyOS.exe from the Windows release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0). Alternatively, download the [source ZIP](StudyOS-v0.2.0-1.zip), extract it, and install Python 3.9 or newer.
 3. Open the extracted StudyOS directory.
 4. Double-click run_studyos.bat.
 5. Keep the console window open while using StudyOS; closing it stops the local server.
 
 The application listens only on 127.0.0.1 and is not exposed to your local network.
+
+## Downloads
+
+- **Windows:** [StudyOS.exe release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0)
+- **Android:** [StudyOS-Android.apk release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android)
+- **Source code:** [StudyOS-v0.2.0-1.zip](StudyOS-v0.2.0-1.zip)
+
+The first Android sideload build uses a one-time CI signing key. A future APK signed with a different key cannot update this installation in place. Export a backup before uninstalling or replacing the app.
 
 ## Run on Linux / macOS
 
@@ -66,7 +77,7 @@ See TEST_REPORT.md and FEATURE_STATUS.md for verification details and the exact 
 
 ## Known limitations
 
-- No standalone Windows .exe or installer is included. The .bat launcher requires Python 3.9+.
+- The Windows executable is distributed through the GitHub Release. The source launcher `.bat` requires Python 3.9+.
 - Review notifications are checked while the app is open; there are no background or push notifications.
 - Reports are exported as HTML, not native XLSX/PDF. Use the browser's print dialog to save the report as PDF.
 - The calendar provides a month view; the annual contribution heatmap uses the Gregorian calendar.

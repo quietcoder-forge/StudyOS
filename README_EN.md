@@ -1,8 +1,8 @@
-# StudyOS 0.2.0
+# StudyOS 0.2.2
 
 <p align="center">
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0"><img alt="Windows download" src="https://img.shields.io/badge/Download-Windows%20EXE-blue?style=for-the-badge"></a>
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android"><img alt="Android download" src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows"><img alt="Windows download" src="https://img.shields.io/badge/Download-Windows%20EXE-blue?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android"><img alt="Android download" src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge"></a>
   <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=social"></a>
 </p>
 
@@ -12,17 +12,16 @@ StudyOS keeps study time, tests, planning, books, and reviews on your computer i
 
 ## Run on Windows
 
-1. For the ready-to-run version, download [StudyOS.exe from the Windows release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0). Alternatively, download the [source ZIP](StudyOS-v0.2.0-1.zip), extract it, and install Python 3.9 or newer.
-3. Open the extracted StudyOS directory.
-4. Double-click run_studyos.bat.
-5. Keep the console window open while using StudyOS; closing it stops the local server.
+**Recommended — standalone executable:** Download and run [StudyOS.exe for Windows v0.2.2](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows). Python is not required for this build.
+
+**Run from source:** Download and extract the [source ZIP](StudyOS-v0.2.0-1.zip), install Python 3.9 or newer, and double-click `run_studyos.bat`. Keep its console window open while using StudyOS; closing it stops the local server.
 
 The application listens only on 127.0.0.1 and is not exposed to your local network.
 
 ## Downloads
 
-- **Windows:** [StudyOS.exe release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0)
-- **Android:** [StudyOS-Android.apk release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android)
+- **Windows:** [StudyOS.exe v0.2.2 release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows)
+- **Android:** [StudyOS-Android.apk release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android)
 - **Source code:** [StudyOS-v0.2.0-1.zip](StudyOS-v0.2.0-1.zip)
 
 The first Android sideload build uses a one-time CI signing key. A future APK signed with a different key cannot update this installation in place. Export a backup before uninstalling or replacing the app.
@@ -77,7 +76,7 @@ See TEST_REPORT.md and FEATURE_STATUS.md for verification details and the exact 
 
 ## Known limitations
 
-- The Windows executable is distributed through the GitHub Release. The source launcher `.bat` requires Python 3.9+.
+- The standalone Windows executable is available in release v0.2.2 and does not require Python. The source launcher `.bat` requires Python 3.9+.
 - Review notifications are checked while the app is open; there are no background or push notifications.
 - Reports are exported as HTML, not native XLSX/PDF. Use the browser's print dialog to save the report as PDF.
 - The calendar provides a month view; the annual contribution heatmap uses the Gregorian calendar.

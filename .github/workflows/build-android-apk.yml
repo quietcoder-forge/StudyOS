@@ -1,0 +1,113 @@
+name: Build signed Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'StudyOS-v0.2.0-1.zip'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract canonical source package
+        run: |
+          mkdir -p source-package
+          unzip -q StudyOS-v0.2.0-1.zip -d source-package
+      - name: Run existing StudyOS backend tests
+        run: python -m unittest discover -s tests -v
+        working-directory: source-package/StudyOS
+      - name: Synchronize Android app with canonical StudyOS source
+        run: python android/sync_android.py
+      - name: Validate JavaScript syntax
+        run: node --check android/app/src/main/assets/studyos/assets/app.js
+      - name: Compile embedded Python modules
+        run: python -m py_compile android/app/src/main/python/server.py android/app/src/main/python/android_bootstrap.py
+      - name: Run Android embedded-server smoke tests
+        run: python -m unittest discover -s android/tests -v
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Create one-time APK signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          SIGNING_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/studyos-release.jks" \
+            -storepass "$SIGNING_PASSWORD" \
+            -keypass "$SIGNING_PASSWORD" \
+            -alias studyos-release \
+            -keyalg RSA -keysize 3072 -validity 10000 \
+            -dname 'CN=StudyOS, OU=Android, O=SmirForge'
+          {
+            echo "STUDYOS_KEYSTORE=$RUNNER_TEMP/studyos-release.jks"
+            echo "STUDYOS_KEYSTORE_PASSWORD=$SIGNING_PASSWORD"
+            echo 'STUDYOS_KEY_ALIAS=studyos-release'
+            echo "STUDYOS_KEY_PASSWORD=$SIGNING_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Build signed release APK
+        working-directory: android
+        run: gradle --no-daemon clean :app:assembleRelease
+      - name: Verify APK signature and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          mv "$APK" StudyOS-Android.apk
+          sha256sum StudyOS-Android.apk > StudyOS-Android.apk.sha256
+      - name: Upload signed APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudyOS-Android-APK
+          path: |
+            StudyOS-Android.apk
+            StudyOS-Android.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish Android APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.0-android
+          name: StudyOS v0.2.0 — Android
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            StudyOS-Android.apk
+            StudyOS-Android.apk.sha256
+          body: |
+            StudyOS v0.2.0 for Android.
+
+            - Signed APK for Android 7.0+ (arm64-v8a and x86_64).
+            - Embeds the existing Python + SQLite backend and serves the local-first interface inside WebView.
+            - Study records remain in the app's private storage on the device.
+            - Export and backup files are saved under Downloads/StudyOS on Android 10+.
+
+            Signing note: this first personal sideload build is signed with a unique one-time key created during CI. The private key is not stored in this public repository. Future APKs signed with a different key cannot update this installation in-place; uninstalling first may remove local app data, so export a backup before replacing the app.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

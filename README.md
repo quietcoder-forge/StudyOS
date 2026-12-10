@@ -10,6 +10,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/quietcoder-forge/StudyOS?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/actions/workflows/build-windows-exe.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/quietcoder-forge/StudyOS/build-windows-exe.yml?branch=main&label=CI"></a>
   <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-5865F2">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white">
@@ -23,8 +26,8 @@ StudyOS is a bilingual, local-first study management application by **SmirForge*
 Your records are stored locally in SQLite. Normal use does not require an account, a paid API, a cloud backend, or an internet connection.
 
 > **Current release:** 0.2.0  
-> **Repository status:** Documentation is published; the runnable source archive is not yet committed. See [SOURCE_PACKAGE_STATUS.md](SOURCE_PACKAGE_STATUS.md).  
-> **Persian documentation:** [README_FA.md](README_FA.md) · **English documentation:** [README_EN.md](README_EN.md)
+> **Get StudyOS:** [Windows EXE](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0) · [Android APK](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android) · [Source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip)  
+> **Languages:** [فارسی](README_FA.md) · [English](README_EN.md)
 
 ## Highlights
 
@@ -43,14 +46,14 @@ Your records are stored locally in SQLite. Normal use does not require an accoun
 
 ## Screenshots
 
-No screenshots are bundled yet. Add genuine application screenshots here after capturing and verifying the interface.
+Screenshots will be added after capturing the released application on supported devices. No mockups are presented as real product screenshots.
 
 ## Quick start
 
 ### Windows
 
 1. Install Python 3.9 or newer.
-2. Obtain the StudyOS 0.2.0 source ZIP from the project owner. The archive is not yet hosted in this repository.
+2. Download the [StudyOS source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip) or use the ready-to-run [Windows EXE release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0).
 3. Open the extracted StudyOS folder.
 4. Double-click run_studyos.bat.
 5. Keep the terminal window open while using the application. Closing it stops the local server.
@@ -94,7 +97,7 @@ node --check assets/app.js
 python -m py_compile server.py
 ```
 
-The prepared release archive contains a GitHub Actions workflow for backend and syntax checks. The current repository does not yet contain the application source tree. See TEST_REPORT.md for the recorded verification scope and limitations.
+The source archive is stored in the repository. GitHub Actions runs backend tests and builds the Windows executable; the Android workflow builds and signs the Android package. See TEST_REPORT.md and the Android release notes for exact validation scope.
 
 ## Feature status and known limitations
 
@@ -111,7 +114,7 @@ The prepared release archive contains a GitHub Actions workflow for backend and 
 | Monthly/yearly HTML reports | Implemented |
 | Tasks, exams, notes, calendar, analytics | Partial — see FEATURE_STATUS.md |
 | CSV export and SQLite backup/restore | Implemented |
-| Native Windows executable or installer | Not included |
+| Native Windows executable | Available |
 | Background push notifications | Not implemented |
 | Native XLSX/PDF export | Not implemented; HTML reports can be printed to PDF |
 | Full accessibility and cross-version Windows QA | Not yet verified |

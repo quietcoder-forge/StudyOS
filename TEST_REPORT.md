@@ -1,33 +1,37 @@
-# StudyOS 0.2.0 — verification report
+# StudyOS 0.2.3 — verification scope
 
-## Environment
+This report documents the automated checks configured for the 0.2.3 release. The corresponding GitHub Actions run status is authoritative for whether each job passed on the release commit.
 
-- Python: 3.13.5
-- Node.js: 22.16.0
-- Browser smoke: Chromium headless via Playwright
-- Backend database: temporary SQLite files created by the tests
+## Backend regression coverage
 
-## Automated checks
+The Python unittest suite runs against a temporary SQLite database and includes:
+- Subject creation with omitted fields.
+- Subject creation with `archived: null` and `position: null`, reproducing the reported failure.
+- Verification that those values normalize to zero and explicit archive state/position values are preserved.
+- Existing CRUD, statistics, timer, CSV, backup/restore, migration, date validation, book hierarchy, linked test, and review scheduling tests.
 
-| Check | Result |
-|---|---|
-| python -m unittest discover -s tests -v | 18 passed, 0 failed |
-| node --check assets/app.js | Passed |
-| python -m py_compile server.py | Passed |
-| Browser UI smoke test | Passed; no page-level JavaScript errors in tested flows |
-| Responsive overflow checks | No horizontal overflow at 390, 768, 1024, and 1440 px |
-| Live server/API smoke | Passed; health, book hierarchy, linked tests, habits, review history, CSV, and SVG MIME were verified |
-| Report download smoke | Monthly and yearly HTML report downloads observed |
-| ZIP integrity/extracted-release tests | Passed — archive integrity, member-path checks, and tests after clean extraction |
+## Windows workflow checks
 
-Backend tests cover CRUD/statistics/timer/CSV/backup behaviors, invalid inputs, book creation with chapters, nested section relationships, linked test validation, progress data, bad-habit logging, review scheduling, cycle/cross-book rejection, v1 migration without losing session data, partial-update validation, subject-safe section reassignment, and restoring/migrating a v1 backup.
+The Windows workflow:
+- Validates and extracts the canonical `StudyOS-v0.2.3.zip` source archive.
+- Runs the backend test suite, JavaScript syntax check, and Python compilation.
+- Builds the actual one-file `StudyOS.exe` on a Windows runner.
+- Launches the executable and validates the root HTML, JavaScript/CSS/SVG assets, health/data/statistics APIs.
+- Sends a subject-create request with null hidden fields and verifies the returned defaults.
+- Publishes the Windows executable only after the required tests and smoke test complete successfully.
 
-The UI smoke test uses a mocked API because the browser sandbox blocks direct navigation to local loopback URLs. It exercises dashboard loading, navigation, books and generated chapters, nested sections, linked test logging, review completion, time-drain entry conversion (4 hours becomes 240 minutes), report download, About links, and responsive viewport widths. This is not a full live-browser end-to-end test against the server process; backend behavior is covered separately by HTTP-level tests against the actual handler.
+## Android workflow checks
 
-## Not executed / limitations
+The Android workflow:
+- Runs the same canonical source archive backend tests.
+- Synchronizes the Android client from the canonical source.
+- Validates JavaScript syntax and embedded Python modules.
+- Runs Android embedded-server HTTP and SQLite round-trip tests, including the null subject-field regression.
+- Builds the release APK and checks package ID, version code/name, minimum SDK, supported native ABIs, ZIP integrity, and APK signature.
 
-- A full Windows runtime/installer build was not available in this Linux environment.
-- No native .exe, Setup installer, or signed package was produced.
-- Browser notifications were not tested against a real desktop notification service; they require browser permission and the application to remain open.
-- The browser UI smoke test used a mocked API, not live backend data across the full UI.
-- No claim is made that all possible defects or every browser/platform combination has been eliminated.
+## Scope and limitations
+
+- CI checks execute on GitHub-hosted runners; they do not prove compatibility with every physical Windows PC or Android device.
+- The Android release must still be opened and exercised on a real device.
+- A successful APK build/signature check does not guarantee Play Protect will treat every sideload installation identically.
+- The Windows executable smoke test verifies the actual EXE process and the local HTTP endpoints; it does not exercise every UI workflow.

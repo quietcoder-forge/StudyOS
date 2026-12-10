@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - 'android/**'
-      - 'StudyOS-v0.2.0-1.zip'
+      - 'StudyOS-v0.2.3.zip'
+      - 'VERSION'
       - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
@@ -27,22 +28,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Extract canonical source package
+      - name: Validate and extract canonical source
         run: |
           set -euo pipefail
+          unzip -t StudyOS-v0.2.3.zip
+          test "$(unzip -p StudyOS-v0.2.3.zip StudyOS/VERSION | tr -d '\r\n')" = "$(tr -d '\r\n' < VERSION)"
           mkdir -p source-package
-          unzip -t StudyOS-v0.2.0-1.zip
-          unzip -q StudyOS-v0.2.0-1.zip -d source-package
-      - name: Run existing StudyOS backend tests
-        run: python -m unittest discover -s tests -v
+          unzip -q StudyOS-v0.2.3.zip -d source-package
+      - name: Run canonical backend tests
         working-directory: source-package/StudyOS
-      - name: Synchronize Android app with canonical StudyOS source
+        run: python -m unittest discover -s tests -v
+      - name: Synchronize Android app from canonical source
         run: python android/sync_android.py
-      - name: Validate JavaScript syntax
-        run: node --check android/app/src/main/assets/studyos/assets/app.js
-      - name: Compile embedded Python modules
-        run: python -m py_compile android/app/src/main/python/server.py android/app/src/main/python/android_bootstrap.py
-      - name: Run Android embedded-server smoke tests
+      - name: Validate JavaScript and embedded Python
+        run: |
+          node --check android/app/src/main/assets/studyos/assets/app.js
+          python -m py_compile android/app/src/main/python/server.py android/app/src/main/python/android_bootstrap.py
+      - name: Run Android embedded-server tests
         run: python -m unittest discover -s android/tests -v
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -52,28 +54,53 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Create one-time APK signing key
+      - name: Configure Android signing key
+        id: signing
         shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.STUDYOS_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STUDYOS_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STUDYOS_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.STUDYOS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          SIGNING_PASSWORD="$(openssl rand -hex 24)"
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/studyos-release.jks" \
-            -storepass "$SIGNING_PASSWORD" \
-            -keypass "$SIGNING_PASSWORD" \
-            -alias studyos-release \
-            -keyalg RSA -keysize 3072 -validity 10000 \
-            -dname 'CN=StudyOS, OU=Android, O=SmirForge'
+          KEYSTORE_PATH="$RUNNER_TEMP/studyos-release.jks"
+          supplied=0
+          for value in "$KEYSTORE_B64" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD"; do
+            if [[ -n "$value" ]]; then supplied=$((supplied + 1)); fi
+          done
+          if [[ "$supplied" -ne 0 && "$supplied" -ne 4 ]]; then
+            echo "::error::Configure all four STUDYOS_KEYSTORE_BASE64 / PASSWORD / ALIAS / KEY_PASSWORD secrets, or configure none."
+            exit 1
+          fi
+          if [[ "$supplied" -eq 4 ]]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+            keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+            echo "signing_mode=persistent" >> "$GITHUB_OUTPUT"
+          else
+            SIGNING_PASSWORD="$(openssl rand -hex 24)"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "$SIGNING_PASSWORD" \
+              -keypass "$SIGNING_PASSWORD" \
+              -alias studyos-release \
+              -keyalg RSA -keysize 3072 -validity 10000 \
+              -dname 'CN=StudyOS, OU=Android, O=SmirForge'
+            STORE_PASSWORD="$SIGNING_PASSWORD"
+            KEY_ALIAS="studyos-release"
+            KEY_PASSWORD="$SIGNING_PASSWORD"
+            echo "signing_mode=temporary" >> "$GITHUB_OUTPUT"
+          fi
           {
-            echo "STUDYOS_KEYSTORE=$RUNNER_TEMP/studyos-release.jks"
-            echo "STUDYOS_KEYSTORE_PASSWORD=$SIGNING_PASSWORD"
-            echo 'STUDYOS_KEY_ALIAS=studyos-release'
-            echo "STUDYOS_KEY_PASSWORD=$SIGNING_PASSWORD"
+            echo "STUDYOS_KEYSTORE=$KEYSTORE_PATH"
+            echo "STUDYOS_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "STUDYOS_KEY_ALIAS=$KEY_ALIAS"
+            echo "STUDYOS_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
       - name: Build signed release APK
         working-directory: android
         run: gradle --no-daemon clean :app:assembleRelease
-      - name: Validate APK integrity, package metadata, ABIs, and signature
+      - name: Validate APK metadata, ABIs, and signature
         shell: bash
         run: |
           set -euo pipefail
@@ -83,47 +110,42 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.smirforge.studyos' versionCode='3' versionName='0.2.1'"
+          echo "$BADGING" | grep -F "package: name='com.smirforge.studyos' versionCode='5' versionName='0.2.3'"
           echo "$BADGING" | grep -F "sdkVersion:'24'"
           CONTENTS="$(unzip -Z1 "$APK")"
           for ABI in arm64-v8a x86_64; do
-            if ! grep -Eq "^lib/$ABI/[^/]+\.so$" <<< "$CONTENTS"; then
-              echo "Missing native shared libraries for ABI: $ABI" >&2
-              exit 1
-            fi
+            grep -Eq "^lib/$ABI/[^/]+\.so$" <<< "$CONTENTS" || { echo "Missing ABI: $ABI" >&2; exit 1; }
           done
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           mv "$APK" StudyOS-Android.apk
           sha256sum StudyOS-Android.apk > StudyOS-Android.apk.sha256
-          echo "APK package validation completed."
-      - name: Upload signed APK as workflow artifact
+      - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StudyOS-Android-APK-v0.2.1
+          name: StudyOS-Android-v0.2.3
           path: |
             StudyOS-Android.apk
             StudyOS-Android.apk.sha256
           if-no-files-found: error
           retention-days: 30
-      - name: Publish Android APK to GitHub Release
+      - name: Publish Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.1-android
-          name: StudyOS v0.2.1 — Android
+          tag_name: v0.2.3-android
+          name: StudyOS v0.2.3 — Android
           target_commitish: ${{ github.sha }}
-          make_latest: true
+          make_latest: false
           fail_on_unmatched_files: true
           files: |
             StudyOS-Android.apk
             StudyOS-Android.apk.sha256
           body: |
-            StudyOS v0.2.1 for Android. This release supersedes v0.2.0-android.
+            StudyOS v0.2.3 for Android 7.0+ (arm64-v8a and x86_64).
 
-            - Signed single APK for Android 7.0+ (arm64-v8a and x86_64).
-            - Embeds the Python + SQLite backend and serves the local-first interface inside WebView.
-            - Includes CI checks for ZIP integrity, APK package ID/version/minimum SDK, native libraries for both advertised ABIs, and APK signature.
-            - Study records remain in the app's private storage on the device.
-
-            Signing note: this CI build uses a one-time signing key. It is suitable for a fresh installation, but future builds need the same persistent signing key to update it in-place.
+            - Includes the subject-creation fix and backend regression coverage for null archived/position values.
+            - Embeds the canonical 0.2.3 Python + SQLite backend and responsive interface.
+            - Verifies the package ID, version code/name, minimum SDK, both native ABIs, ZIP integrity, and APK signature.
+            - Signing mode for this build: ${{ steps.signing.outputs.signing_mode }}.
+            - If signed with a temporary key, it is intended for a fresh install and cannot update a different signing identity in place. Export a database backup before replacing an older app.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,70 +1,95 @@
-# StudyOS 0.2.2
+# StudyOS 0.2.3
 
 <p align="center">
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows"><img alt="Windows download" src="https://img.shields.io/badge/Download-Windows%20EXE-blue?style=for-the-badge"></a>
-  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android"><img alt="Android download" src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge"></a>
-  <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=social"></a>
+  <strong>A local-first, bilingual study workspace by SmirForge.</strong><br>
+  <sub>Plan study sessions, track tests, organize subjects, and review progress — with your data stored locally.</sub>
 </p>
 
-**A local-first, bilingual study workspace by SmirForge.**
+<p align="center">
+  <a href="README_FA.md">فارسی</a> · <a href="README_EN.md">English</a> · <a href="https://github.com/quietcoder-forge">Creator</a> · <a href="https://t.me/smirforge">Telegram</a>
+</p>
 
-StudyOS keeps study time, tests, planning, books, and reviews on your computer in SQLite. Normal use does not require an account, paid API, cloud service, or internet connection.
-
-## Run on Windows
-
-**Recommended — standalone executable:** Download and run [StudyOS.exe for Windows v0.2.2](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows). Python is not required for this build.
-
-**Run from source:** Download and extract the [source ZIP](StudyOS-v0.2.0-1.zip), install Python 3.9 or newer, and double-click `run_studyos.bat`. Keep its console window open while using StudyOS; closing it stops the local server.
-
-The application listens only on 127.0.0.1 and is not exposed to your local network.
+<p align="center">
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-windows"><img alt="Windows download" src="https://img.shields.io/badge/Windows-v0.2.3-blue?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-android"><img alt="Android download" src="https://img.shields.io/badge/Android-v0.2.3-3DDC84?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/actions"><img alt="GitHub Actions" src="https://img.shields.io/github/actions/workflow/status/quietcoder-forge/StudyOS/build-windows-exe.yml?branch=main&label=Windows%20CI"></a>
+</p>
 
 ## Downloads
 
-- **Windows:** [StudyOS.exe v0.2.2 release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows)
-- **Android:** [StudyOS-Android.apk release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android)
-- **Source code:** [StudyOS-v0.2.0-1.zip](StudyOS-v0.2.0-1.zip)
+| Platform | Version | Download |
+|---|---:|---|
+| Windows | 0.2.3 | [StudyOS.exe](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-windows) |
+| Android | 0.2.3 | [StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-android) |
+| Source | 0.2.3 | [StudyOS-v0.2.3.zip](https://github.com/quietcoder-forge/StudyOS/raw/refs/heads/main/StudyOS-v0.2.3.zip) |
 
-The first Android sideload build uses a one-time CI signing key. A future APK signed with a different key cannot update this installation in place. Export a backup before uninstalling or replacing the app.
+**Release 0.2.3 fixes subject creation:** the form no longer submits hidden `archived` and `position` fields as null, and the backend normalizes null values to safe defaults. A regression test covers the exact failing request.
 
-## Run on Linux / macOS
+## What StudyOS includes
+
+- Study dashboard with study time, question totals, accuracy, activity, goals, and streaks.
+- Stopwatch and Pomodoro timer with saved state.
+- Study-session and test-session logs, including duration, results, and error notes.
+- Subjects and topics, including archive/restore.
+- Subject-specific books, chapters, and arbitrarily nested sections.
+- Question targets and linked test-session progress.
+- Per-section review intervals, review history, and due/upcoming queues.
+- Time-drain tracking with a 14-day chart.
+- Tasks, exams, notes, calendar, analytics, and CSV export.
+- Monthly and yearly standalone HTML reports.
+- SQLite backup and restore, including validation of restored databases.
+- English and Persian UI, RTL layout, light/dark themes, and responsive screens.
+
+## Windows
+
+**Standalone EXE (recommended):** Download [StudyOS.exe v0.2.3](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-windows). Python is not required.
+
+**Run from source:** Download and extract [StudyOS-v0.2.3.zip](https://github.com/quietcoder-forge/StudyOS/raw/refs/heads/main/StudyOS-v0.2.3.zip), install Python 3.9+, and run `run_studyos.bat`. Keep the console window open while using the app.
+
+The local server listens on 127.0.0.1. It is not exposed to the local network.
+
+### Windows troubleshooting
+
+If Chrome opens but shows a blank page or `ERR_EMPTY_RESPONSE`, fully exit all running `StudyOS.exe` processes before launching the new copy. An older process can keep port 8765 occupied, so the browser may connect to the wrong instance.
+
+## Android
+
+Download [StudyOS-Android.apk v0.2.3](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.3-android).
+
+- Minimum Android version: Android 7.0 (API 24).
+- Supported ABIs: arm64-v8a and x86_64.
+- The app embeds the Python server and SQLite database; it is not just a remote website wrapper.
+- Study data lives in the app's private storage.
+
+**Important update note:** the earlier v0.2.1 sideload build was signed with a temporary CI key that is not retained. The v0.2.3 APK may therefore not install over that older build. Export a database backup from StudyOS first, uninstall the older app, install v0.2.3, then restore the backup. Uninstalling Android apps removes their private app data.
+
+For future update-compatible Android releases, configure the persistent signing secrets described in [android/README.md](android/README.md). The workflow uses those secrets when present; otherwise it creates a temporary signing key.
+
+## Data and backups
+
+The database is created automatically:
+
+| Platform | Database path |
+|---|---|
+| Windows | `%APPDATA%/StudyOS/studyos.db` |
+| Linux / macOS | `~/.local/StudyOS/studyos.db` |
+| Android | App-private `files/studyos-data/studyos.db` |
+
+Desktop updates normally leave the database in place because it is outside the application folder. On Android, export a backup before uninstalling or clearing app data. Store backups privately because they contain study records.
+
+## Run from source
+
+Requirements: Python 3.9 or newer.
 
 ```bash
 python3 server.py
 ```
 
-StudyOS starts at port 8765 and tries the next local ports if the default is occupied. To request a specific port:
+The server uses port 8765 by default and checks subsequent local ports if that port is already in use. Set `STUDYOS_PORT=9000` to request another port.
 
-```bash
-STUDYOS_PORT=9000 python3 server.py
-```
+## Development and verification
 
-## Data location
-
-The database is created automatically on first launch:
-
-- Windows: %APPDATA%/StudyOS/studyos.db
-- Linux/macOS: ~/.local/StudyOS/studyos.db
-
-Data is stored outside the extracted application folder, so replacing the application files normally does not remove your records. Create a backup before a major update.
-
-## Features in 0.2.0
-
-- English and Persian UI, RTL support, light/dark themes, and responsive layouts.
-- Dashboard with study time, questions, accuracy, active days, streaks, and activity charts.
-- Stopwatch and Pomodoro timer with persisted state.
-- Study-session and test-session logging, including time, question counts, results, and error notes.
-- Subject-specific books with configurable initial chapter creation.
-- Arbitrarily nested sections and subsections, per-section target/completed question counts, and aggregated progress.
-- Link test sessions to a section; logged test totals contribute to that branch's progress.
-- Per-section review intervals, due/upcoming review queues, and review history.
-- Optional browser review notifications. Browser permission and an open StudyOS tab are required; this release does not provide background push notifications.
-- Time-drain tracking (for example, YouTube) with duration, target limit, a 14-day chart, and activity history.
-- Downloadable monthly or yearly standalone HTML reports with charts and tables. Open the report in a browser and use Print / Save as PDF for a PDF copy.
-- Tasks, exams, notes, calendar, analytics, CSV export, and SQLite backup/validated restore.
-- About page with creator GitHub and Telegram links.
-- Additive database migration from 0.1.0 to schema version 2; existing study records are retained.
-
-## Run checks
+From the extracted `StudyOS` directory:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -72,26 +97,24 @@ node --check assets/app.js
 python -m py_compile server.py
 ```
 
-See TEST_REPORT.md and FEATURE_STATUS.md for verification details and the exact scope of this release.
+GitHub Actions additionally builds and smoke-tests the Windows EXE, runs Android embedded-server tests, builds the APK, checks package metadata and supported ABIs, and verifies the APK signature. CI does not replace testing on a physical Android device.
 
 ## Known limitations
 
-- The standalone Windows executable is available in release v0.2.2 and does not require Python. The source launcher `.bat` requires Python 3.9+.
-- Review notifications are checked while the app is open; there are no background or push notifications.
-- Reports are exported as HTML, not native XLSX/PDF. Use the browser's print dialog to save the report as PDF.
-- The calendar provides a month view; the annual contribution heatmap uses the Gregorian calendar.
-- Each linked test session adds its total question count to the linked section's progress. Manual completed counts remain separately editable. Question-by-question records and a dedicated question analysis notebook are not included.
-- Recurring task generation, note attachments, achievements, and full accessibility / multi-version Windows QA remain future work.
+- Review reminders are evaluated while the app is open; background push delivery is not included.
+- Reports are HTML. Use the browser print dialog to save them as PDF; native XLSX export is not included.
+- Some planner, notes, calendar, and analytics features remain partial; see [FEATURE_STATUS.md](FEATURE_STATUS.md).
+- Full accessibility and broad real-device/browser compatibility testing remain ongoing.
 
 ## Privacy
 
+- Normal use does not require an account, paid API, cloud service, or internet connection.
+- Study records stay in the local SQLite database.
+- The desktop server binds to loopback only.
 - No analytics or tracking code is included.
-- Study records are not sent to an external service.
-- The local server binds to loopback only.
-- Backup files contain your StudyOS database and should be kept private.
 
 ## License
 
-No open-source license has been selected for this project yet. Do not assume unrestricted reuse, redistribution, or modification rights.
+No open-source license has been selected. Do not assume unrestricted reuse, redistribution, or modification rights.
 
-Made with care by SmirForge · [GitHub](https://github.com/quietcoder-forge) · [Telegram](https://t.me/smirforge)
+Made with care by **SmirForge** · [GitHub](https://github.com/quietcoder-forge) · [Telegram](https://t.me/smirforge)

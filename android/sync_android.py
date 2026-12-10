@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Copy the canonical StudyOS ZIP sources into the Android app bundle."""
 from __future__ import annotations
+
 import pathlib
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-ZIP_PATH = ROOT / "StudyOS-v0.2.0-1.zip"
+ZIP_PATH = ROOT / "StudyOS-v0.2.3.zip"
 ANDROID = ROOT / "android"
 
 
 def main() -> None:
     if not ZIP_PATH.is_file():
-        raise SystemExit(f"Source package not found: {ZIP_PATH}")
+        raise SystemExit(f"Canonical source package not found: {ZIP_PATH}")
     python_dir = ANDROID / "app" / "src" / "main" / "python"
     web_dir = ANDROID / "app" / "src" / "main" / "assets" / "studyos"
     (web_dir / "assets").mkdir(parents=True, exist_ok=True)
@@ -19,13 +20,16 @@ def main() -> None:
     with zipfile.ZipFile(ZIP_PATH) as archive:
         names = set(archive.namelist())
         required = {
-            "StudyOS/server.py", "StudyOS/index.html",
+            "StudyOS/server.py", "StudyOS/index.html", "StudyOS/VERSION",
             "StudyOS/assets/app.js", "StudyOS/assets/styles.css",
-            "StudyOS/assets/github-mark.svg",
+            "StudyOS/assets/github-mark.svg", "StudyOS/tests/test_backend.py",
         }
         missing = required - names
         if missing:
             raise SystemExit("Source package is incomplete: " + ", ".join(sorted(missing)))
+        version = archive.read("StudyOS/VERSION").decode("utf-8").strip()
+        if version != "0.2.3":
+            raise SystemExit(f"Expected canonical source version 0.2.3, found {version!r}")
         for source, target in (
             ("StudyOS/server.py", python_dir / "server.py"),
             ("StudyOS/index.html", web_dir / "index.html"),
@@ -42,7 +46,7 @@ def main() -> None:
     if old not in js:
         raise SystemExit("Could not locate expected downloadBlob function; refusing to patch the wrong source.")
     js_path.write_text(js.replace(old, new, 1), encoding="utf-8")
-    print("Android source assets synchronized from StudyOS-v0.2.0-1.zip")
+    print(f"Android bundle synchronized from StudyOS {version}")
 
 
 if __name__ == "__main__":

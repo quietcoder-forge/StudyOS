@@ -23,7 +23,6 @@ StudyOS is a bilingual, local-first study management application by **SmirForge*
 Your records are stored locally in SQLite. Normal use does not require an account, a paid API, a cloud backend, or an internet connection.
 
 > **Current release:** 0.2.0  
-> **Release package:** [StudyOS-v0.2.0.zip](releases/StudyOS-v0.2.0.zip)  
 > **Persian documentation:** [README_FA.md](README_FA.md) · **English documentation:** [README_EN.md](README_EN.md)
 
 ## Highlights

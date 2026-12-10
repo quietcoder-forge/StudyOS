@@ -1,6 +1,10 @@
-> **وضعیت انتشار مخزن:** مستندات اولیه و اطلاعات انتشار در مخزن قرار گرفته‌اند؛ اما فایل ZIP حاوی سورس قابل‌اجرا هنوز به خود مخزن اضافه نشده است. فایل ZIP فعلاً جداگانه در همین گفت‌وگو در دسترس است. پیش از معرفی مخزن به‌عنوان دانلود آمادهٔ اجرا، باید ZIP را در مخزن آپلود یا به‌عنوان GitHub Release پیوست کنی.
-
 # StudyOS 0.2.0
+
+<p align="center">
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0"><img alt="Windows" src="https://img.shields.io/badge/دانلود-Windows%20EXE-blue?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android"><img alt="Android" src="https://img.shields.io/badge/دانلود-Android%20APK-3DDC84?style=for-the-badge"></a>
+  <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=social"></a>
+</p>
 
 **فضای مدیریت مطالعهٔ دوزبانه و محلی، ساخته‌شده توسط SmirForge**
 
@@ -9,12 +13,20 @@ StudyOS زمان مطالعه، آزمون‌ها، برنامه، کتاب‌ه
 ## اجرا در ویندوز
 
 ۱. Python نسخهٔ ۳٫۹ یا جدیدتر را نصب کن؛ نصب استاندارد Python کافی است.
-۲. فایل ZIP نسخهٔ 0.2.0 را از بخش فایل‌های پروژه دریافت و در یک پوشهٔ معمولی استخراج کن.
+۲. فایل [StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android) را برای اندروید، یا [StudyOS.exe](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0) را برای ویندوز از بخش Releases دریافت کن. برای سورس، [فایل ZIP](StudyOS-v0.2.0-1.zip) در مخزن موجود است.
 ۳. وارد پوشهٔ استخراج‌شدهٔ StudyOS شو.
 ۴. روی run_studyos.bat دوبار کلیک کن.
 ۵. تا زمان استفاده، پنجرهٔ کنسول را باز نگه دار. بستن آن، سرور محلی برنامه را متوقف می‌کند.
 
 سرور فقط روی 127.0.0.1 گوش می‌دهد و از شبکهٔ محلی قابل‌دسترسی نیست.
+
+## دریافت نسخه‌ها
+
+- **Windows:** [صفحهٔ انتشار و فایل StudyOS.exe](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0)
+- **Android:** [صفحهٔ انتشار و فایل StudyOS-Android.apk](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android)
+- **Source:** [دانلود ZIP سورس](StudyOS-v0.2.0-1.zip)
+
+نسخهٔ نخست اندروید با کلید امضای موقت CI امضا شده است؛ طبق یادداشت انتشار، APK آینده با کلید متفاوت نمی‌تواند روی این نصب به‌روزرسانی مستقیم انجام دهد. پیش از حذف برنامه از اطلاعات پشتیبان بگیر.
 
 ## اجرا در لینوکس و macOS
 

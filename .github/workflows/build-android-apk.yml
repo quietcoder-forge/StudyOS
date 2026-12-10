@@ -29,7 +29,9 @@ jobs:
           python-version: '3.12'
       - name: Extract canonical source package
         run: |
+          set -euo pipefail
           mkdir -p source-package
+          unzip -t StudyOS-v0.2.0-1.zip
           unzip -q StudyOS-v0.2.0-1.zip -d source-package
       - name: Run existing StudyOS backend tests
         run: python -m unittest discover -s tests -v
@@ -71,19 +73,33 @@ jobs:
       - name: Build signed release APK
         working-directory: android
         run: gradle --no-daemon clean :app:assembleRelease
-      - name: Verify APK signature and package
+      - name: Validate APK integrity, package metadata, ABIs, and signature
         shell: bash
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          unzip -t "$APK"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.smirforge.studyos' versionCode='3' versionName='0.2.1'"
+          echo "$BADGING" | grep -F "sdkVersion:'24'"
+          CONTENTS="$(unzip -Z1 "$APK")"
+          for ABI in arm64-v8a x86_64; do
+            if ! grep -Eq "^lib/$ABI/[^/]+\.so$" <<< "$CONTENTS"; then
+              echo "Missing native shared libraries for ABI: $ABI" >&2
+              exit 1
+            fi
+          done
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
           mv "$APK" StudyOS-Android.apk
           sha256sum StudyOS-Android.apk > StudyOS-Android.apk.sha256
+          echo "APK package validation completed."
       - name: Upload signed APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StudyOS-Android-APK
+          name: StudyOS-Android-APK-v0.2.1
           path: |
             StudyOS-Android.apk
             StudyOS-Android.apk.sha256
@@ -92,8 +108,8 @@ jobs:
       - name: Publish Android APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0-android
-          name: StudyOS v0.2.0 — Android
+          tag_name: v0.2.1-android
+          name: StudyOS v0.2.1 — Android
           target_commitish: ${{ github.sha }}
           make_latest: true
           fail_on_unmatched_files: true
@@ -101,13 +117,13 @@ jobs:
             StudyOS-Android.apk
             StudyOS-Android.apk.sha256
           body: |
-            StudyOS v0.2.0 for Android.
+            StudyOS v0.2.1 for Android. This release supersedes v0.2.0-android.
 
-            - Signed APK for Android 7.0+ (arm64-v8a and x86_64).
-            - Embeds the existing Python + SQLite backend and serves the local-first interface inside WebView.
+            - Signed single APK for Android 7.0+ (arm64-v8a and x86_64).
+            - Embeds the Python + SQLite backend and serves the local-first interface inside WebView.
+            - Includes CI checks for ZIP integrity, APK package ID/version/minimum SDK, native libraries for both advertised ABIs, and APK signature.
             - Study records remain in the app's private storage on the device.
-            - Export and backup files are saved under Downloads/StudyOS on Android 10+.
 
-            Signing note: this first personal sideload build is signed with a unique one-time key created during CI. The private key is not stored in this public repository. Future APKs signed with a different key cannot update this installation in-place; uninstalling first may remove local app data, so export a backup before replacing the app.
+            Signing note: this CI build uses a one-time signing key. It is suitable for a fresh installation, but future builds need the same persistent signing key to update it in-place.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

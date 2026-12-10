@@ -20,11 +20,28 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate source archive and required application files
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="StudyOS-v0.2.0-1.zip"
+          test -f "$archive"
+          unzip -t "$archive"
+          members="$(unzip -Z1 "$archive")"
+          for required in             "StudyOS/server.py"             "StudyOS/index.html"             "StudyOS/VERSION"             "StudyOS/assets/app.js"             "StudyOS/assets/styles.css"             "StudyOS/assets/github-mark.svg"             "StudyOS/tests/test_backend.py"; do
+            printf '%s\n' "$members" | grep -Fxq "$required" || {
+              echo "::error::Required file missing from source archive: $required"
+              exit 1
+            }
+          done
+
       - name: Extract StudyOS source package
         run: |
           mkdir -p package
           unzip -q StudyOS-v0.2.0-1.zip -d package
           test -f package/StudyOS/server.py
+          test -f package/StudyOS/index.html
+          test -f package/StudyOS/VERSION
 
       - name: Run backend test suite
         working-directory: package/StudyOS
@@ -42,13 +59,39 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Extract StudyOS source package
+      - name: Extract and validate StudyOS source package
+        id: app-version
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $zip = Get-ChildItem -Path . -Filter "StudyOS-v0.2.0*.zip" | Select-Object -First 1
           if (-not $zip) { throw "StudyOS source ZIP was not found in the repository root." }
+
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath package -Force
-          if (-not (Test-Path "package/StudyOS/server.py")) { throw "server.py was not found inside the source ZIP." }
+          $appRoot = Join-Path $PWD "package/StudyOS"
+          $requiredFiles = @(
+            "server.py",
+            "index.html",
+            "VERSION",
+            "assets/app.js",
+            "assets/styles.css",
+            "assets/github-mark.svg",
+            "tests/test_backend.py"
+          )
+          foreach ($relativePath in $requiredFiles) {
+            $requiredPath = Join-Path $appRoot $relativePath
+            if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
+              throw "Required application file is missing from source archive: $relativePath"
+            }
+          }
+
+          # Keep the frozen executable's displayed version aligned with the repository version.
+          $repositoryVersion = (Get-Content -LiteralPath "VERSION" -Raw).Trim()
+          if ($repositoryVersion -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Repository VERSION must contain a semantic version; found '$repositoryVersion'."
+          }
+          Set-Content -LiteralPath (Join-Path $appRoot "VERSION") -Value $repositoryVersion -NoNewline -Encoding utf8
+          "version=$repositoryVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller
@@ -57,8 +100,96 @@ jobs:
         shell: pwsh
         working-directory: package/StudyOS
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name StudyOS --add-data "assets;assets" server.py
-          if (-not (Test-Path "dist/StudyOS.exe")) { throw "StudyOS.exe was not generated." }
+          $ErrorActionPreference = "Stop"
+          $pyinstallerArgs = @(
+            "--noconfirm",
+            "--clean",
+            "--onefile",
+            "--windowed",
+            "--name", "StudyOS",
+            "--add-data", "assets;assets",
+            "--add-data", "index.html;.",
+            "--add-data", "VERSION;.",
+            "server.py"
+          )
+          & pyinstaller @pyinstallerArgs
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE." }
+          if (-not (Test-Path -LiteralPath "dist/StudyOS.exe" -PathType Leaf)) {
+            throw "StudyOS.exe was not generated."
+          }
+
+      - name: Smoke test the built EXE on Windows
+        shell: pwsh
+        working-directory: package/StudyOS
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exePath = (Resolve-Path -LiteralPath "dist/StudyOS.exe").Path
+          $baseUrl = "http://127.0.0.1:8765"
+          $process = $null
+          $lastError = "No HTTP response was received."
+
+          try {
+            # Use the same default loopback port users receive when launching the EXE.
+            $process = Start-Process -FilePath $exePath -PassThru -WindowStyle Hidden
+
+            $rootResponse = $null
+            for ($attempt = 0; $attempt -lt 60; $attempt++) {
+              if ($process.HasExited) {
+                throw "StudyOS.exe exited before the local server became ready (exit code $($process.ExitCode))."
+              }
+              try {
+                $rootResponse = Invoke-WebRequest -Uri "$baseUrl/" -UseBasicParsing -TimeoutSec 3
+                if ($rootResponse.StatusCode -eq 200) { break }
+                $lastError = "Root returned HTTP $($rootResponse.StatusCode)."
+              }
+              catch {
+                $lastError = $_.Exception.Message
+                $rootResponse = $null
+              }
+              Start-Sleep -Seconds 1
+            }
+
+            if ($null -eq $rootResponse -or $rootResponse.StatusCode -ne 200) {
+              throw "StudyOS.exe did not serve the application shell on $baseUrl. Last error: $lastError"
+            }
+            if ($rootResponse.Content -notmatch '(?is)<html') {
+              throw "The root route returned HTTP 200 but did not contain an HTML application shell."
+            }
+
+            $staticChecks = @(
+              @{ Path = "/assets/app.js"; Type = "javascript" },
+              @{ Path = "/assets/styles.css"; Type = "css" },
+              @{ Path = "/assets/github-mark.svg"; Type = "svg" }
+            )
+            foreach ($asset in $staticChecks) {
+              $response = Invoke-WebRequest -Uri "$baseUrl$($asset.Path)" -UseBasicParsing -TimeoutSec 10
+              if ($response.StatusCode -ne 200 -or [string]::IsNullOrWhiteSpace($response.Content)) {
+                throw "Static asset failed: $($asset.Path) (HTTP $($response.StatusCode))."
+              }
+            }
+
+            $apiChecks = @(
+              @{ Name = "health"; Path = "/api/health" },
+              @{ Name = "data"; Path = "/api/data" },
+              @{ Name = "statistics"; Path = "/api/stats" }
+            )
+            foreach ($api in $apiChecks) {
+              $response = Invoke-WebRequest -Uri "$baseUrl$($api.Path)" -UseBasicParsing -TimeoutSec 10
+              if ($response.StatusCode -ne 200) {
+                throw "$($api.Name) API failed: $($api.Path) (HTTP $($response.StatusCode))."
+              }
+            }
+
+            Write-Host "Windows EXE smoke test passed: root HTML, JavaScript, CSS, SVG, health, data, and statistics endpoints all returned HTTP 200."
+          }
+          finally {
+            if ($null -ne $process) {
+              Get-Process -Name "StudyOS" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+              }
+            }
+          }
 
       - name: Upload executable as workflow artifact
         uses: actions/upload-artifact@v4
@@ -71,19 +202,18 @@ jobs:
       - name: Publish executable to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: StudyOS v0.2.0
+          tag_name: v${{ steps.app-version.outputs.version }}-windows
+          name: StudyOS v${{ steps.app-version.outputs.version }} — Windows
           target_commitish: ${{ github.sha }}
-          make_latest: true
+          make_latest: false
           fail_on_unmatched_files: true
           files: package/StudyOS/dist/StudyOS.exe
           body: |
-            StudyOS v0.2.0 for Windows.
+            StudyOS v${{ steps.app-version.outputs.version }} for Windows.
 
-            - Download `StudyOS.exe` and run it.
-            - StudyOS starts its local server and opens the app in your browser.
-            - Your study database is stored in your Windows user data folder.
-
-            The executable is packaged from the source ZIP in this repository. The backend test suite must pass before the release is published.
+            - Bundles the application HTML shell, VERSION metadata, and frontend assets in the standalone executable.
+            - Starts the actual Windows executable on a GitHub-hosted Windows runner before publication.
+            - Verifies HTTP 200 responses for the local app shell, JavaScript/CSS/SVG assets, health API, data API, and statistics API.
+            - The release is published only after the backend tests and Windows executable smoke test pass.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

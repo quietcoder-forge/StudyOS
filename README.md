@@ -13,7 +13,7 @@
   <a href="https://github.com/quietcoder-forge/StudyOS/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/quietcoder-forge/StudyOS?style=for-the-badge"></a>
   <a href="https://github.com/quietcoder-forge/StudyOS/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/quietcoder-forge/StudyOS?style=for-the-badge"></a>
   <a href="https://github.com/quietcoder-forge/StudyOS/actions/workflows/build-windows-exe.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/quietcoder-forge/StudyOS/build-windows-exe.yml?branch=main&label=CI"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-5865F2">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.2-5865F2">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white">
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Persian-0A7B83">
@@ -25,8 +25,8 @@ StudyOS is a bilingual, local-first study management application by **SmirForge*
 
 Your records are stored locally in SQLite. Normal use does not require an account, a paid API, a cloud backend, or an internet connection.
 
-> **Current release:** 0.2.0  
-> **Get StudyOS:** [Windows EXE](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0) · [Android APK](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0-android) · [Source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip)  
+> **Current Windows release:** 0.2.2 · **Android release:** 0.2.1  
+> **Get StudyOS:** [Windows EXE](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows) · [Android APK](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.1-android) · [Source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip)  
 > **Languages:** [فارسی](README_FA.md) · [English](README_EN.md)
 
 ## Highlights
@@ -53,7 +53,7 @@ Screenshots will be added after capturing the released application on supported 
 ### Windows
 
 1. Install Python 3.9 or newer.
-2. Download the [StudyOS source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip) or use the ready-to-run [Windows EXE release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.0).
+2. Download the [StudyOS source ZIP](https://github.com/quietcoder-forge/StudyOS/blob/main/StudyOS-v0.2.0-1.zip) or use the ready-to-run [Windows EXE release](https://github.com/quietcoder-forge/StudyOS/releases/tag/v0.2.2-windows).
 3. Open the extracted StudyOS folder.
 4. Double-click run_studyos.bat.
 5. Keep the terminal window open while using the application. Closing it stops the local server.

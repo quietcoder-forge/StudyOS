@@ -48,14 +48,26 @@ class AndroidBackendSmokeTest(unittest.TestCase):
         self.assertIn(b"downloadBlob", js)
 
     def test_sqlite_data_round_trip(self):
-        status, body = self.request("/api/subjects", "POST", {"name": "Android smoke test"})
+        status, body = self.request(
+            "/api/subjects", "POST",
+            {"name": "Android smoke test", "archived": None, "position": None},
+        )
         self.assertEqual(status, 201)
         created = json.loads(body)["item"]
+        self.assertEqual(created["archived"], 0)
+        self.assertEqual(created["position"], 0)
         status, body = self.request("/api/data")
         self.assertEqual(status, 200)
         data = json.loads(body)
         self.assertEqual(data["subjects"][0]["id"], created["id"])
         self.assertEqual(data["subjects"][0]["name"], "Android smoke test")
+
+    def test_subject_create_defaults_hidden_fields_when_omitted(self):
+        status, body = self.request("/api/subjects", "POST", {"name": "No hidden fields"})
+        self.assertEqual(status, 201)
+        created = json.loads(body)["item"]
+        self.assertEqual(created["archived"], 0)
+        self.assertEqual(created["position"], 0)
 
 
 if __name__ == "__main__":
